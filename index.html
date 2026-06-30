@@ -1,0 +1,3592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kitty外卖 - Hello Kitty主题订餐</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== CSS Variables ========== */
+        :root {
+            --pink-light: #FFE4EC;
+            --pink-primary: #FF9BB3;
+            --pink-dark: #E84A7F;
+            --pink-deep: #C73866;
+            --pink-soft: #FFF0F5;
+            --white: #FFFFFF;
+            --gray-light: #F8F8F8;
+            --gray: #999;
+            --gray-dark: #666;
+            --text-dark: #333;
+            --shadow-soft: 0 2px 12px rgba(232, 74, 127, 0.15);
+            --shadow-medium: 0 4px 20px rgba(232, 74, 127, 0.2);
+            --shadow-strong: 0 8px 30px rgba(232, 74, 127, 0.35);
+            --border-radius: 16px;
+            --border-radius-sm: 10px;
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        /* ========== Base Styles ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+            background-color: var(--gray-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ========== Ripple Effect ========== */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* ========== Hello Kitty Decorations ========== */
+        .hk-decoration {
+            position: fixed;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.1;
+        }
+
+        .hk-bow-1 {
+            top: -20px;
+            right: -30px;
+            width: 120px;
+            height: 120px;
+            background: var(--pink-primary);
+            border-radius: 50%;
+            transform: rotate(45deg);
+        }
+
+        .hk-bow-1::before,
+        .hk-bow-1::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: var(--pink-primary);
+            border-radius: 50%;
+        }
+
+        .hk-bow-1::before {
+            top: -20px;
+            left: 10px;
+        }
+
+        .hk-bow-1::after {
+            top: 10px;
+            left: -20px;
+        }
+
+        .hk-bow-2 {
+            bottom: 100px;
+            left: -40px;
+            width: 100px;
+            height: 100px;
+            background: var(--pink-dark);
+            border-radius: 50%;
+            transform: rotate(-30deg);
+        }
+
+        /* ========== App Container ========== */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--white);
+            position: relative;
+            box-shadow: 0 0 40px rgba(232, 74, 127, 0.1);
+            overflow: hidden;
+        }
+
+        /* ========== Loading Screen ========== */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--pink-light) 0%, var(--pink-soft) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-kitty {
+            width: 100px;
+            height: 100px;
+            animation: kittyBounce 1s ease-in-out infinite;
+        }
+
+        @keyframes kittyBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(-5deg); }
+            75% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--pink-dark);
+            animation: loadingDots 1.5s infinite;
+        }
+
+        @keyframes loadingDots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .loading-spinner-ring {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border: 4px solid transparent;
+            border-top-color: var(--pink-primary);
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+
+        .loading-spinner-ring:nth-child(2) {
+            width: 140px;
+            height: 140px;
+            border-top-color: var(--pink-dark);
+            animation-duration: 1.8s;
+            animation-direction: reverse;
+        }
+
+        /* ========== Header Styles ========== */
+        .app-header {
+            background: linear-gradient(135deg, var(--pink-primary) 0%, var(--pink-dark) 100%);
+            color: var(--white);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-medium);
+            transition: transform var(--transition-normal);
+        }
+
+        .app-header.header-hidden {
+            transform: translateY(-100%);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            overflow: visible;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .hk-head {
+            width: 35px;
+            height: 35px;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .logo-text span {
+            color: var(--pink-light);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: var(--white);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .header-btn:active {
+            transform: scale(0.95);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--white);
+            color: var(--pink-dark);
+            font-size: 0.7rem;
+            font-weight: 700;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition-bounce);
+        }
+
+        .cart-badge.bounce {
+            animation: badgeBounce 0.5s var(--transition-bounce);
+        }
+
+        @keyframes badgeBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+
+        .cart-badge:empty {
+            display: none;
+        }
+
+        /* ========== Search Bar ========== */
+        .search-container {
+            padding: 15px 20px;
+            background: var(--white);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--pink-soft);
+            border-radius: 25px;
+            padding: 12px 20px;
+            gap: 10px;
+            border: 2px solid transparent;
+            transition: var(--transition-normal);
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--pink-primary);
+            box-shadow: var(--shadow-soft);
+            background: var(--white);
+        }
+
+        .search-bar i {
+            color: var(--pink-primary);
+            transition: var(--transition-normal);
+        }
+
+        .search-bar:focus-within i {
+            color: var(--pink-dark);
+            transform: scale(1.1);
+        }
+
+        .search-bar input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--gray);
+        }
+
+        /* ========== Category Section ========== */
+        .category-section {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: var(--pink-primary);
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--pink-light), transparent);
+            margin-left: 10px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+        }
+
+        .category-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .category-item:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .category-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--pink-light) 0%, var(--pink-soft) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            line-height: 1;
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-normal);
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        .category-item:hover .category-icon {
+            box-shadow: var(--shadow-medium);
+        }
+
+        .category-icon::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.8) 50%, transparent 60%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .category-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-dark);
+            text-align: center;
+        }
+
+        /* ========== Restaurant List ========== */
+        .restaurant-section {
+            padding: 0 20px 100px;
+        }
+
+        .restaurant-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            border: 1px solid var(--pink-light);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        .restaurant-card:nth-child(1) { animation-delay: 0.1s; }
+        .restaurant-card:nth-child(2) { animation-delay: 0.2s; }
+        .restaurant-card:nth-child(3) { animation-delay: 0.3s; }
+        .restaurant-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .restaurant-card:active {
+            transform: translateY(-1px) scale(0.99);
+        }
+
+        .restaurant-image {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, var(--pink-light), var(--pink-soft));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            line-height: 1;
+            position: relative;
+            overflow: hidden;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        .restaurant-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: imageShine 3s infinite;
+        }
+
+        @keyframes imageShine {
+            0% { left: -100%; }
+            50%, 100% { left: 100%; }
+        }
+
+        .restaurant-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            color: var(--white);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            animation: badgePulse 2s infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .restaurant-info {
+            padding: 15px;
+        }
+
+        .restaurant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .restaurant-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .restaurant-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--pink-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .restaurant-rating i {
+            animation: starSpin 3s linear infinite;
+        }
+
+        @keyframes starSpin {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .restaurant-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .restaurant-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .restaurant-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: var(--pink-soft);
+            color: var(--pink-dark);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: var(--transition-fast);
+        }
+
+        .tag:hover {
+            background: var(--pink-light);
+        }
+
+        /* ========== Menu Items ========== */
+        .menu-section {
+            padding: 20px;
+        }
+
+        .menu-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--pink-light);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background: var(--pink-soft);
+            margin: 0 -20px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--pink-primary);
+            transform: scaleY(0);
+            transition: var(--transition-normal);
+        }
+
+        .menu-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .menu-image {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--pink-light), var(--pink-soft));
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            line-height: 1;
+            flex-shrink: 0;
+            transition: var(--transition-normal);
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        .menu-item:hover .menu-image {
+            transform: scale(1.05);
+        }
+
+        .menu-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .menu-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .menu-desc {
+            font-size: 0.75rem;
+            color: var(--gray);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .menu-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .menu-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--pink-dark);
+        }
+
+        .menu-price span {
+            font-size: 0.8rem;
+        }
+
+        /* ========== Add Button with Animation ========== */
+        .add-btn {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            border: none;
+            border-radius: 50%;
+            color: var(--white);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .add-btn:active::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.15);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .add-btn:active {
+            transform: scale(0.9);
+        }
+
+        .add-btn.adding {
+            animation: addPulse 0.4s ease;
+        }
+
+        @keyframes addPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        /* ========== Flying Item Animation ========== */
+        .flying-item {
+            position: fixed;
+            font-size: 2rem;
+            line-height: 1;
+            z-index: 1000;
+            pointer-events: none;
+            animation: flyToCart 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        @keyframes flyToCart {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2) translateY(-50px);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.5) translateY(200px) translateX(100px);
+            }
+        }
+
+        /* ========== Quantity Controls ========== */
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--pink-primary);
+            background: var(--white);
+            border-radius: 50%;
+            color: var(--pink-primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qty-btn:hover {
+            background: var(--pink-primary);
+            color: var(--white);
+        }
+
+        .qty-btn:active {
+            transform: scale(0.85);
+        }
+
+        .qty-value {
+            font-weight: 700;
+            color: var(--text-dark);
+            min-width: 24px;
+            text-align: center;
+            transition: var(--transition-bounce);
+        }
+
+        .qty-value.changed {
+            animation: qtyBounce 0.3s ease;
+        }
+
+        @keyframes qtyBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); color: var(--pink-dark); }
+            100% { transform: scale(1); }
+        }
+
+        /* ========== Cart Page ========== */
+        .cart-page {
+            padding: 20px;
+            padding-bottom: 180px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cart-empty-icon {
+            font-size: 5rem;
+            line-height: 1;
+            color: var(--pink-light);
+            margin-bottom: 20px;
+            animation: emptyBounce 2s ease-in-out infinite;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        @keyframes emptyBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(-5deg); }
+            75% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .cart-empty-text {
+            font-size: 1.1rem;
+            color: var(--gray);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .go-shopping-btn {
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            color: var(--white);
+            border: none;
+            padding: 14px 35px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .go-shopping-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .go-shopping-btn:hover::before {
+            left: 100%;
+        }
+
+        .go-shopping-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .go-shopping-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--pink-light);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .cart-item.removing {
+            animation: slideOut 0.3s ease forwards;
+        }
+
+        @keyframes slideOut {
+            to {
+                opacity: 0;
+                transform: translateX(20px) scale(0.9);
+            }
+        }
+
+        .cart-item-image {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--pink-light), var(--pink-soft));
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            line-height: 1;
+            flex-shrink: 0;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: var(--pink-dark);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .remove-btn {
+            color: var(--gray);
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: var(--transition-fast);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .remove-btn:hover {
+            color: var(--white);
+            background: #f44336;
+        }
+
+        /* ========== Cart Summary ========== */
+        .cart-summary {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%);
+            width: calc(100% - 40px);
+            max-width: 440px;
+            background: var(--white);
+            padding: 15px 20px;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+            border-radius: 20px;
+            z-index: 100;
+            transition: var(--transition-normal);
+        }
+
+        .cart-summary.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .summary-row.total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            padding-top: 10px;
+            border-top: 2px dashed var(--pink-light);
+        }
+
+        .summary-row.total .price {
+            color: var(--pink-dark);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            color: var(--white);
+            border: none;
+            padding: 14px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .checkout-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .checkout-btn:hover::before {
+            left: 100%;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .checkout-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ========== Order Page ========== */
+        .order-page {
+            padding: 20px;
+            padding-bottom: 200px;
+        }
+
+        .page-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title i {
+            color: var(--pink-primary);
+        }
+
+        .address-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--pink-light);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .address-section:hover {
+            border-color: var(--pink-primary);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .address-section::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--pink-primary);
+            transform: scaleY(0);
+            transition: var(--transition-normal);
+        }
+
+        .address-section:hover::before {
+            transform: scaleY(1);
+        }
+
+        .address-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .address-label {
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            color: var(--white);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .address-detail {
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .address-user {
+            display: flex;
+            gap: 15px;
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        .delivery-time {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--pink-dark);
+            font-weight: 600;
+        }
+
+        .delivery-time i {
+            animation: clockPulse 1.5s infinite;
+        }
+
+        @keyframes clockPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .payment-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--pink-light);
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            border: 2px solid transparent;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .payment-option:last-child {
+            margin-bottom: 0;
+        }
+
+        .payment-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--pink-soft);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: var(--transition-normal);
+            z-index: -1;
+        }
+
+        .payment-option.selected::before {
+            transform: scaleX(1);
+        }
+
+        .payment-option.selected {
+            border-color: var(--pink-primary);
+        }
+
+        .payment-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--pink-light), var(--pink-soft));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--pink-dark);
+            transition: var(--transition-normal);
+        }
+
+        .payment-option.selected .payment-icon {
+            background: var(--pink-primary);
+            color: var(--white);
+            transform: scale(1.1);
+        }
+
+        .payment-info {
+            flex: 1;
+        }
+
+        .payment-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .payment-desc {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .payment-radio {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--gray);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-normal);
+        }
+
+        .payment-option.selected .payment-radio {
+            border-color: var(--pink-primary);
+            background: var(--pink-primary);
+        }
+
+        .payment-option.selected .payment-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--white);
+            border-radius: 50%;
+        }
+
+        /* ========== Order Summary ========== */
+        .order-items {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--pink-light);
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--pink-light);
+            transition: var(--transition-fast);
+        }
+
+        .order-item:hover {
+            background: var(--pink-soft);
+            margin: 0 -20px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-item-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-item-emoji {
+            font-size: 1.5rem;
+            line-height: 1;
+            animation: emojiWiggle 2s infinite;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        @keyframes emojiWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        /* ========== Payment Page ========== */
+        .payment-page {
+            padding: 30px 20px;
+            text-align: center;
+            min-height: calc(100vh - 70px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .payment-qr {
+            width: 200px;
+            height: 200px;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-medium);
+            border: 3px solid var(--pink-light);
+            position: relative;
+            overflow: hidden;
+            animation: qrFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes qrFloat {
+            0%, 100% { box-shadow: var(--shadow-medium); }
+            50% { box-shadow: var(--shadow-strong); }
+        }
+
+        .qr-pattern {
+            width: 180px;
+            height: 180px;
+            background: 
+                linear-gradient(45deg, var(--pink-light) 25%, transparent 25%),
+                linear-gradient(-45deg, var(--pink-light) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, var(--pink-light) 75%),
+                linear-gradient(-45deg, transparent 75%, var(--pink-light) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            opacity: 0.3;
+            position: absolute;
+        }
+
+        .qr-center {
+            width: 60px;
+            height: 60px;
+            background: var(--pink-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .qr-center i {
+            font-size: 2rem;
+            color: var(--white);
+            animation: qrIconPulse 1.5s infinite;
+        }
+
+        @keyframes qrIconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .payment-amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--pink-dark);
+            margin-bottom: 10px;
+            animation: amountPop 0.5s ease;
+        }
+
+        @keyframes amountPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .payment-amount span {
+            font-size: 1.2rem;
+        }
+
+        .payment-method {
+            color: var(--gray);
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .fake-payment-btn {
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            color: var(--white);
+            border: none;
+            padding: 16px 50px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-medium);
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fake-payment-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .fake-payment-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .fake-payment-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .fake-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .fake-option-btn {
+            padding: 12px 25px;
+            border: 2px solid var(--pink-primary);
+            background: var(--white);
+            color: var(--pink-dark);
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fake-option-btn:hover {
+            background: var(--pink-soft);
+            transform: translateY(-2px);
+        }
+
+        .fake-option-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ========== Payment Result ========== */
+        .result-page {
+            padding: 40px 20px;
+            text-align: center;
+            min-height: calc(100vh - 70px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            animation: resultBounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes resultBounce {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            60% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .result-icon.success {
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.4);
+        }
+
+        .result-icon.fail {
+            background: linear-gradient(135deg, #f44336, #ff5722);
+            box-shadow: 0 8px 30px rgba(244, 67, 54, 0.4);
+        }
+
+        .result-icon i {
+            font-size: 4rem;
+            color: var(--white);
+        }
+
+        .result-icon.success i {
+            animation: successCheck 0.5s ease 0.3s both;
+        }
+
+        @keyframes successCheck {
+            0% { transform: scale(0) rotate(-180deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .result-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            animation: fadeInUp 0.5s ease 0.2s both;
+        }
+
+        .result-message {
+            color: var(--gray);
+            margin-bottom: 30px;
+            line-height: 1.6;
+            animation: fadeInUp 0.5s ease 0.3s both;
+        }
+
+        .result-details {
+            background: var(--pink-soft);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s ease 0.4s both;
+        }
+
+        .result-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--pink-light);
+        }
+
+        .result-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-detail-label {
+            color: var(--gray);
+        }
+
+        .result-detail-value {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .result-btn {
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            color: var(--white);
+            border: none;
+            padding: 14px 40px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-medium);
+            margin: 5px;
+            animation: fadeInUp 0.5s ease 0.5s both;
+        }
+
+        .result-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .result-btn.secondary {
+            background: var(--white);
+            color: var(--pink-dark);
+            border: 2px solid var(--pink-primary);
+            animation: fadeInUp 0.5s ease 0.6s both;
+        }
+
+        /* ========== Order History Page ========== */
+        .order-history-page {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .order-history-item {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--pink-light);
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .order-history-item:hover {
+            border-color: var(--pink-primary);
+            transform: translateY(-2px);
+        }
+
+        .order-history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .order-history-id {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .order-history-status {
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .order-history-status.completed {
+            background: #E8F5E9;
+            color: #4CAF50;
+        }
+
+        .order-history-status.pending {
+            background: #FFF3E0;
+            color: #FF9800;
+        }
+
+        .order-history-status.cancelled {
+            background: #FFEBEE;
+            color: #f44336;
+        }
+
+        .order-history-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .order-history-emoji {
+            font-size: 1.5rem;
+            line-height: 1;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        .order-history-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px dashed var(--pink-light);
+        }
+
+        .order-history-time {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .order-history-total {
+            font-weight: 700;
+            color: var(--pink-dark);
+        }
+
+        /* ========== Bottom Navigation ========== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 99;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px 15px;
+            transition: var(--transition-normal);
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--pink-primary);
+            border-radius: 0 0 3px 3px;
+            transform: translateX(-50%);
+            transition: width var(--transition-normal);
+        }
+
+        .nav-item.active::before {
+            width: 30px;
+        }
+
+        .nav-item:hover {
+            background: var(--pink-soft);
+        }
+
+        .nav-item.active {
+            color: var(--pink-dark);
+        }
+
+        .nav-item i {
+            font-size: 1.3rem;
+            transition: var(--transition-normal);
+        }
+
+        .nav-item:hover i {
+            transform: scale(1.15) translateY(-2px);
+        }
+
+        .nav-item.active i {
+            animation: navIconBounce 0.5s ease;
+        }
+
+        @keyframes navIconBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .nav-item span {
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* ========== Floating Cart Button ========== */
+        .floating-cart {
+            position: fixed;
+            bottom: 85px;
+            right: calc(50% - 220px);
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            border-radius: 50%;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-medium);
+            transition: var(--transition-normal);
+            z-index: 98;
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        .floating-cart.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .floating-cart:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .floating-cart:active {
+            transform: scale(0.95);
+        }
+
+        .floating-cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--white);
+            color: var(--pink-dark);
+            font-size: 0.75rem;
+            font-weight: 700;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* ========== Scroll to Top Button ========== */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 150px;
+            right: calc(50% - 220px);
+            width: 44px;
+            height: 44px;
+            background: var(--white);
+            border-radius: 50%;
+            color: var(--pink-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-medium);
+            transition: var(--transition-normal);
+            z-index: 97;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        .scroll-top-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .scroll-top-btn:hover {
+            background: var(--pink-primary);
+            color: var(--white);
+            transform: translateY(-3px);
+        }
+
+        /* ========== Page Transitions ========== */
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .page.slide-out {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        /* ========== Toast Notification ========== */
+        .toast {
+            position: fixed;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: var(--text-dark);
+            color: var(--white);
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+            white-space: nowrap;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+
+        /* ========== Back Button ========== */
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: var(--white);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 8px;
+            margin: -8px;
+            transition: var(--transition-normal);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .back-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* ========== Detail Page Styles ========== */
+        .detail-page {
+            background: var(--white);
+            min-height: 100vh;
+        }
+
+        .detail-hero {
+            height: 250px;
+            background: linear-gradient(135deg, var(--pink-light), var(--pink-soft));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            line-height: 1;
+            position: relative;
+            overflow: hidden;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        .detail-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+            animation: heroGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes heroGlow {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .detail-content {
+            padding: 20px;
+            margin-top: -30px;
+            background: var(--white);
+            border-radius: 30px 30px 0 0;
+            position: relative;
+        }
+
+        .detail-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .detail-meta {
+            display: flex;
+            gap: 15px;
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .detail-desc {
+            color: var(--gray-dark);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .detail-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--pink-soft);
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+        }
+
+        .detail-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--pink-dark);
+        }
+
+        .detail-price span {
+            font-size: 1rem;
+        }
+
+        .detail-add-btn {
+            background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+            color: var(--white);
+            border: none;
+            padding: 14px 35px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .detail-add-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .detail-add-btn:hover::before {
+            left: 100%;
+        }
+
+        .detail-add-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .detail-add-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* ========== Form Validation Styles ========== */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--pink-light);
+            border-radius: var(--border-radius-sm);
+            font-size: 0.95rem;
+            transition: var(--transition-normal);
+            background: var(--white);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--pink-primary);
+            box-shadow: 0 0 0 3px rgba(232, 74, 127, 0.1);
+        }
+
+        .form-input.error {
+            border-color: #f44336;
+        }
+
+        .form-input.success {
+            border-color: #4CAF50;
+        }
+
+        .form-error {
+            color: #f44336;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-input.error + .form-error {
+            display: block;
+        }
+
+        /* ========== Sparkle Decorations ========== */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--pink-primary);
+            border-radius: 50%;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* ========== Lazy Load Images ========== */
+        .lazy-image {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .lazy-image.loaded {
+            opacity: 1;
+        }
+
+        /* ========== Pink Hearts Animation ========== */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: var(--pink-light);
+            animation: floatHeart 15s linear infinite;
+            opacity: 0.3;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "Twitter Emoji", "Twemoji", "EmojiOne", sans-serif;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ========== Responsive Styles ========== */
+        @media (max-width: 520px) {
+            .app-container {
+                max-width: 100%;
+            }
+
+            .floating-cart {
+                right: 15px;
+            }
+
+            .scroll-top-btn {
+                right: 15px;
+            }
+
+            .cart-summary {
+                max-width: 100%;
+                width: 100%;
+                border-radius: 20px 20px 0 0;
+            }
+
+            .bottom-nav {
+                max-width: 100%;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                margin: 20px auto;
+                border-radius: 30px;
+                overflow: hidden;
+                min-height: calc(100vh - 40px);
+            }
+
+            .floating-cart {
+                right: calc(50% - 240px + 15px);
+            }
+
+            .scroll-top-btn {
+                right: calc(50% - 240px + 15px);
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        /* ========== Reduced Motion ========== */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-spinner-ring"></div>
+        <div class="loading-spinner-ring"></div>
+        <svg class="loading-kitty" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ears -->
+            <circle cx="25" cy="25" r="18" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+            <circle cx="75" cy="25" r="18" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+            <circle cx="25" cy="25" r="10" fill="#FFB6C1"/>
+            <circle cx="75" cy="25" r="10" fill="#FFB6C1"/>
+            <!-- Face -->
+            <ellipse cx="50" cy="55" rx="40" ry="38" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+            <!-- Eyes -->
+            <ellipse cx="35" cy="50" rx="5" ry="7" fill="#000000"/>
+            <ellipse cx="65" cy="50" rx="5" ry="7" fill="#000000"/>
+            <!-- Nose -->
+            <ellipse cx="50" cy="62" rx="4" ry="3" fill="#000000"/>
+            <!-- Whiskers -->
+            <line x1="10" y1="55" x2="35" y2="58" stroke="#000" stroke-width="1.5"/>
+            <line x1="10" y1="65" x2="35" y2="63" stroke="#000" stroke-width="1.5"/>
+            <line x1="90" y1="55" x2="65" y2="58" stroke="#000" stroke-width="1.5"/>
+            <line x1="90" y1="65" x2="65" y2="63" stroke="#000" stroke-width="1.5"/>
+            <!-- Bow -->
+            <ellipse cx="50" cy="18" rx="8" ry="6" fill="#FF69B4"/>
+            <ellipse cx="38" cy="15" rx="10" ry="8" fill="#FF69B4" transform="rotate(-20 38 15)"/>
+            <ellipse cx="62" cy="15" rx="10" ry="8" fill="#FF69B4" transform="rotate(20 62 15)"/>
+            <circle cx="50" cy="18" r="4" fill="#FF1493"/>
+        </svg>
+        <p class="loading-text">正在加载中<span id="loadingDots">...</span></p>
+    </div>
+
+    <!-- Floating Hearts Background -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header" id="mainHeader">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <!-- Hello Kitty Head SVG -->
+                        <svg class="hk-head" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Ears -->
+                            <circle cx="25" cy="25" r="18" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+                            <circle cx="75" cy="25" r="18" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+                            <circle cx="25" cy="25" r="10" fill="#FFB6C1"/>
+                            <circle cx="75" cy="25" r="10" fill="#FFB6C1"/>
+                            <!-- Face -->
+                            <ellipse cx="50" cy="55" rx="40" ry="38" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+                            <!-- Eyes -->
+                            <ellipse cx="35" cy="50" rx="5" ry="7" fill="#000000"/>
+                            <ellipse cx="65" cy="50" rx="5" ry="7" fill="#000000"/>
+                            <!-- Nose -->
+                            <ellipse cx="50" cy="62" rx="4" ry="3" fill="#000000"/>
+                            <!-- Whiskers -->
+                            <line x1="10" y1="55" x2="35" y2="58" stroke="#000" stroke-width="1.5"/>
+                            <line x1="10" y1="65" x2="35" y2="63" stroke="#000" stroke-width="1.5"/>
+                            <line x1="90" y1="55" x2="65" y2="58" stroke="#000" stroke-width="1.5"/>
+                            <line x1="90" y1="65" x2="65" y2="63" stroke="#000" stroke-width="1.5"/>
+                            <!-- Bow -->
+                            <ellipse cx="50" cy="18" rx="8" ry="6" fill="#FF69B4"/>
+                            <ellipse cx="38" cy="15" rx="10" ry="8" fill="#FF69B4" transform="rotate(-20 38 15)"/>
+                            <ellipse cx="62" cy="15" rx="10" ry="8" fill="#FF69B4" transform="rotate(20 62 15)"/>
+                            <circle cx="50" cy="18" r="4" fill="#FF1493"/>
+                        </svg>
+                    </div>
+                    <span class="logo-text">Kitty<span>外卖</span></span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn" onclick="showSearch()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="header-btn" onclick="goToPage('cart')">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="headerCartBadge"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main id="mainContent">
+            <!-- Home Page -->
+            <div class="page active" id="homePage">
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="搜索你喜欢的美食..." id="searchInput">
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <section class="category-section">
+                    <h2 class="section-title"><i class="fas fa-th-large"></i> 美食分类</h2>
+                    <div class="category-grid" id="categoryGrid">
+                        <!-- Categories will be rendered by JS -->
+                    </div>
+                </section>
+
+                <!-- Popular Restaurants -->
+                <section class="restaurant-section">
+                    <h2 class="section-title"><i class="fas fa-heart"></i> 热门店铺</h2>
+                    <div id="restaurantList">
+                        <!-- Restaurants will be rendered by JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Restaurant Detail Page -->
+            <div class="page" id="restaurantPage">
+                <div class="detail-hero" id="restaurantHero">
+                    <!-- Restaurant emoji will be inserted here -->
+                </div>
+                <div class="detail-content">
+                    <h1 class="detail-name" id="restaurantDetailName"></h1>
+                    <div class="detail-meta">
+                        <span><i class="fas fa-star" style="color: var(--pink-primary);"></i> <span id="restaurantRating"></span>分</span>
+                        <span>月售 <span id="restaurantSales"></span> 单</span>
+                        <span><i class="fas fa-clock"></i> <span id="restaurantTime"></span> 分钟</span>
+                    </div>
+                    <p class="detail-desc" id="restaurantDesc"></p>
+                    
+                    <h3 class="section-title" style="margin-top: 20px;"><i class="fas fa-utensils"></i> 热门菜品</h3>
+                    <div id="restaurantMenu">
+                        <!-- Menu items will be rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Food Detail Page -->
+            <div class="page" id="foodDetailPage">
+                <div class="detail-hero" id="foodHero" style="height: 220px; font-size: 6rem;">
+                    <!-- Food emoji will be inserted here -->
+                </div>
+                <div class="detail-content">
+                    <h1 class="detail-name" id="foodName"></h1>
+                    <div class="detail-meta">
+                        <span><i class="fas fa-fire"></i> <span id="foodSpicy"></span></span>
+                        <span>月售 <span id="foodSales"></span> 份</span>
+                    </div>
+                    <p class="detail-desc" id="foodDesc"></p>
+                    
+                    <div class="detail-price-row">
+                        <div class="detail-price"><span>¥</span><span id="foodPrice"></span></div>
+                        <button class="detail-add-btn" onclick="addToCartFromDetail()">
+                            <i class="fas fa-plus"></i> 加入购物车
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Page -->
+            <div class="page" id="cartPage">
+                <div class="cart-page">
+                    <h1 class="page-title"><i class="fas fa-shopping-cart" style="color: var(--pink-primary);"></i> 我的购物车</h1>
+                    <div id="cartItems">
+                        <!-- Cart items will be rendered by JS -->
+                    </div>
+                </div>
+                <div class="cart-summary" id="cartSummary">
+                    <div class="summary-row">
+                        <span>共 <span id="cartTotalCount">0</span> 件</span>
+                        <span class="price">¥<span id="cartTotalPrice">0</span></span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>合计</span>
+                        <span class="price">¥<span id="cartFinalPrice">0</span></span>
+                    </div>
+                    <button class="checkout-btn" onclick="goToPage('order')">
+                        去结算 <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Order Confirmation Page -->
+            <div class="page" id="orderPage">
+                <div class="order-page">
+                    <h1 class="page-title"><i class="fas fa-clipboard-check"></i> 确认订单</h1>
+                    
+                    <!-- Delivery Address -->
+                    <div class="address-section" onclick="showEditAddressModal()">
+                        <div class="address-header">
+                            <span class="address-label">家</span>
+                            <i class="fas fa-chevron-right" style="color: var(--gray);"></i>
+                        </div>
+                        <div class="address-detail" id="displayAddress">
+                            北京市朝阳区三里屯太古里南区S4栋101室
+                        </div>
+                        <div class="address-user">
+                            <span><span id="displayName">Hello小姐</span> <span style="color: var(--pink-dark);" id="displayPhone">138****8888</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Time -->
+                    <div class="address-section" style="background: var(--pink-soft);">
+                        <div class="delivery-time">
+                            <i class="fas fa-clock"></i>
+                            <span>预计 <span id="deliveryTime">28</span> 分钟送达</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <h3 class="section-title" style="margin: 20px 0 15px;"><i class="fas fa-credit-card"></i> 支付方式</h3>
+                    <div class="payment-section">
+                        <div class="payment-option selected" onclick="selectPayment(this, 'alipay')">
+                            <div class="payment-icon"><i class="fab fa-alipay"></i></div>
+                            <div class="payment-info">
+                                <div class="payment-name">支付宝</div>
+                                <div class="payment-desc">推荐使用支付宝支付</div>
+                            </div>
+                            <div class="payment-radio"></div>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment(this, 'wechat')">
+                            <div class="payment-icon"><i class="fab fa-weixin"></i></div>
+                            <div class="payment-info">
+                                <div class="payment-name">微信支付</div>
+                                <div class="payment-desc">微信安全支付</div>
+                            </div>
+                            <div class="payment-radio"></div>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment(this, 'card')">
+                            <div class="payment-icon"><i class="fas fa-credit-card"></i></div>
+                            <div class="payment-info">
+                                <div class="payment-name">Kitty卡</div>
+                                <div class="payment-desc">绑定Hello Kitty信用卡</div>
+                            </div>
+                            <div class="payment-radio"></div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <h3 class="section-title" style="margin: 20px 0 15px;"><i class="fas fa-receipt"></i> 订单详情</h3>
+                    <div class="order-items" id="orderItems">
+                        <!-- Order items will be rendered by JS -->
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="cart-summary" style="position: relative; box-shadow: none; border: 2px solid var(--pink-light);">
+                        <div class="summary-row">
+                            <span>商品金额</span>
+                            <span>¥<span id="orderGoodsPrice">0</span></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>配送费</span>
+                            <span>¥<span id="orderDeliveryFee">0</span></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>包装费</span>
+                            <span>¥<span id="orderPackageFee">0</span></span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>合计</span>
+                            <span class="price">¥<span id="orderTotalPrice">0</span></span>
+                        </div>
+                        <button class="checkout-btn" onclick="goToPage('payment')">
+                            去支付 <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Page -->
+            <div class="page" id="paymentPage">
+                <div class="payment-page">
+                    <div class="payment-qr">
+                        <div class="qr-pattern"></div>
+                        <div class="qr-center">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                    </div>
+                    <div class="payment-amount">¥<span id="paymentAmount">0</span></div>
+                    <div class="payment-method" id="paymentMethodName">支付宝支付</div>
+                    <p style="color: var(--gray); margin-bottom: 20px;">请在下方选择模拟支付结果</p>
+                    
+                    <button class="fake-payment-btn" onclick="fakePayment(true)">
+                        <i class="fas fa-check-circle"></i> 模拟支付成功
+                    </button>
+                    
+                    <div class="fake-options">
+                        <button class="fake-option-btn" onclick="fakePayment(false)">
+                            <i class="fas fa-times-circle"></i> 模拟支付失败
+                        </button>
+                        <button class="fake-option-btn" onclick="fakePaymentTimeout()">
+                            <i class="fas fa-clock"></i> 模拟超时
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Result Page -->
+            <div class="page" id="resultPage">
+                <div class="result-page">
+                    <div class="result-icon" id="resultIcon">
+                        <i class="fas fa-check" id="resultIconInner"></i>
+                    </div>
+                    <h1 class="result-title" id="resultTitle">支付成功</h1>
+                    <p class="result-message" id="resultMessage">您的订单已成功提交<br>Hello Kitty正在为您准备美食~</p>
+                    
+                    <div class="result-details">
+                        <div class="result-detail-row">
+                            <span class="result-detail-label">订单编号</span>
+                            <span class="result-detail-value" id="resultOrderId">--</span>
+                        </div>
+                        <div class="result-detail-row">
+                            <span class="result-detail-label">支付金额</span>
+                            <span class="result-detail-value" id="resultAmount">¥0</span>
+                        </div>
+                        <div class="result-detail-row">
+                            <span class="result-detail-label">预计送达</span>
+                            <span class="result-detail-value" id="resultDeliveryTime">--</span>
+                        </div>
+                    </div>
+                    
+                    <button class="result-btn" onclick="goToPage('home')">返回首页</button>
+                    <button class="result-btn secondary" onclick="goToPage('orderHistory')">查看订单</button>
+                </div>
+            </div>
+
+            <!-- Order History Page -->
+            <div class="page" id="orderHistoryPage">
+                <div class="order-history-page">
+                    <h1 class="page-title"><i class="fas fa-history"></i> 订单历史</h1>
+                    <div id="orderHistoryList">
+                        <!-- Order history will be rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <div class="nav-item active" onclick="goToPage('home')" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>首页</span>
+            </div>
+            <div class="nav-item" onclick="goToPage('cart')" data-page="cart">
+                <i class="fas fa-shopping-cart"></i>
+                <span>购物车</span>
+            </div>
+            <div class="nav-item" onclick="goToPage('orderHistory')" data-page="orderHistory">
+                <i class="fas fa-receipt"></i>
+                <span>订单</span>
+            </div>
+            <div class="nav-item" onclick="showToast('个人中心开发中~', 'info')" data-page="profile">
+                <i class="fas fa-user"></i>
+                <span>我的</span>
+            </div>
+        </nav>
+
+        <!-- Floating Cart Button -->
+        <div class="floating-cart" id="floatingCart" onclick="goToPage('cart')">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="floating-cart-badge" id="floatingCartBadge"></span>
+        </div>
+
+        <!-- Scroll to Top Button -->
+        <div class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()">
+            <i class="fas fa-chevron-up"></i>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Address Edit Modal -->
+    <div class="modal-overlay" id="addressModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;" onclick="closeAddressModal(event)">
+        <div style="background: white; border-radius: 20px; padding: 25px; width: 90%; max-width: 400px; transform: scale(0.9); opacity: 0; transition: all 0.3s ease;" id="addressModalContent" onclick="event.stopPropagation()">
+            <h3 style="margin-bottom: 20px; color: var(--pink-dark);"><i class="fas fa-map-marker-alt"></i> 修改收货地址</h3>
+            <div class="form-group">
+                <input type="text" class="form-input" id="editName" placeholder="收货人姓名" value="Hello小姐">
+                <p class="form-error">请输入收货人姓名</p>
+            </div>
+            <div class="form-group">
+                <input type="tel" class="form-input" id="editPhone" placeholder="手机号码" value="13812345678">
+                <p class="form-error">请输入正确的手机号码</p>
+            </div>
+            <div class="form-group">
+                <input type="text" class="form-input" id="editAddress" placeholder="详细地址" value="北京市朝阳区三里屯太古里南区S4栋101室">
+                <p class="form-error">请输入详细地址</p>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button onclick="closeAddressModal()" style="flex: 1; padding: 12px; border: 2px solid var(--pink-light); background: white; border-radius: 25px; color: var(--gray); font-weight: 600; cursor: pointer;">取消</button>
+                <button onclick="saveAddress()" style="flex: 1; padding: 12px; border: none; background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark)); border-radius: 25px; color: white; font-weight: 600; cursor: pointer;">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========== Data ========== */
+        // 模拟数据 - Hello Kitty主题餐厅和美食
+        const categories = [
+            { id: 1, name: '甜品', icon: '🎂', color: '#FFE4EC' },
+            { id: 2, name: '奶茶', icon: '🧋', color: '#FFE4E1' },
+            { id: 3, name: '蛋糕', icon: '🧁', color: '#FFF0F5' },
+            { id: 4, name: '饼干', icon: '🍪', color: '#FFE4EC' },
+            { id: 5, name: '冰淇淋', icon: '🍦', color: '#FFE4E1' },
+            { id: 6, name: '糖果', icon: '🍬', color: '#FFF0F5' },
+            { id: 7, name: '咖啡', icon: '☕', color: '#FFE4EC' },
+            { id: 8, name: '披萨', icon: '🍕', color: '#FFE4E1' }
+        ];
+
+        const restaurants = [
+            {
+                id: 1,
+                name: 'Hello Kitty甜品屋',
+                emoji: '🎀',
+                rating: 4.9,
+                sales: 8562,
+                time: 25,
+                fee: 0,
+                description: '以Hello Kitty为主题的梦幻甜品店，提供各种可爱造型的甜点和饮品，让你的下午茶充满少女心！',
+                menu: [
+                    { id: 101, name: 'Kitty草莓蛋糕', emoji: '🍰', price: 38, desc: '可爱Hello Kitty造型蛋糕，新鲜草莓夹心，少女心爆棚~', sales: 2341, spicy: '微甜' },
+                    { id: 102, name: '粉色马卡龙', emoji: '💗', price: 28, desc: '精选法式原料，酥脆外皮，绵密内芯，四种口味可选', sales: 1892, spicy: '甜' },
+                    { id: 103, name: '爱心布丁', emoji: '💕', desc: '嫩滑奶香布丁，顶部装饰可食用粉色珍珠', price: 18, sales: 1567, spicy: '清淡' },
+                    { id: 104, name: '草莓奶昔', emoji: '🥛', price: 22, desc: '新鲜草莓搭配香浓牛奶，冰爽解渴', sales: 1234, spicy: '微甜' },
+                    { id: 105, name: '蝴蝶结饼干', emoji: '🎀', price: 32, desc: '手工烘焙黄油饼干，Hello Kitty蝴蝶结造型', sales: 987, spicy: '甜' }
+                ]
+            },
+            {
+                id: 2,
+                name: '梦幻奶茶店',
+                emoji: '🧋',
+                rating: 4.8,
+                sales: 6234,
+                time: 20,
+                fee: 0,
+                description: '主打梦幻系奶茶，每一杯都有精致的粉色系装饰，让喝水也成为一件快乐的事！',
+                menu: [
+                    { id: 201, name: '波波粉荔', emoji: '🧋', price: 26, desc: '清甜荔枝果肉+Q弹波波+玫瑰奶茶底，粉色渐变超好看', sales: 3421, spicy: '微甜' },
+                    { id: 202, name: '樱花珍珠奶茶', emoji: '🌸', price: 24, desc: '春季限定！樱花珍珠+浓郁奶茶，拍照超级出片', sales: 2567, spicy: '正常甜' },
+                    { id: 203, name: '芋泥波波', emoji: '🍠', price: 25, desc: '绵密芋泥+香浓芋圆+奶茶，饱腹感满满', sales: 2134, spicy: '半糖' },
+                    { id: 204, name: '草莓冰冰', emoji: '🍓', price: 22, desc: '新鲜草莓冰沙，酸酸甜甜夏日必备', sales: 1876, spicy: '少甜' },
+                    { id: 205, name: '珍珠奶茶', emoji: '🧋', price: 18, desc: '经典款！Q弹珍珠+香浓奶茶', sales: 1654, spicy: '正常甜' }
+                ]
+            },
+            {
+                id: 3,
+                name: '魔法烘焙坊',
+                emoji: '🧁',
+                rating: 4.7,
+                sales: 4892,
+                time: 30,
+                fee: 2,
+                description: '每天新鲜出炉的手工烘焙甜点，用魔法般的技艺打造梦幻甜品世界！',
+                menu: [
+                    { id: 301, name: 'Cupcake礼盒', emoji: '🎁', price: 68, desc: '6个装迷你杯子蛋糕，精美礼盒包装，送礼首选', sales: 1234, spicy: '甜' },
+                    { id: 302, name: '红丝绒蛋糕', emoji: '🎂', price: 48, desc: '经典红丝绒蛋糕，丝滑奶油霜入口即化', sales: 987, spicy: '微甜' },
+                    { id: 303, name: '提拉米苏', emoji: '🍰', price: 38, desc: '意式经典甜点，咖啡香气浓郁', sales: 876, spicy: '微苦' },
+                    { id: 304, name: '柠檬塔', emoji: '🍋', price: 32, desc: '清爽柠檬馅+酥脆塔皮，酸甜可口', sales: 765, spicy: '酸甜' },
+                    { id: 305, name: '泡芙组合', emoji: '🥯', price: 28, desc: '4个装迷你泡芙，卡仕达酱爆浆', sales: 654, spicy: '微甜' }
+                ]
+            },
+            {
+                id: 4,
+                name: '糖果小铺',
+                emoji: '🍬',
+                rating: 4.9,
+                sales: 3567,
+                time: 15,
+                fee: 0,
+                description: '粉色少女心的糖果天堂！各种可爱的糖果、巧克力让你的心情甜起来~',
+                menu: [
+                    { id: 401, name: '水果软糖袋', emoji: '🍬', price: 25, desc: '混合口味水果软糖，Q弹有嚼劲', sales: 2341, spicy: '果香' },
+                    { id: 402, name: '手工巧克力', emoji: '🍫', price: 45, desc: '比利时进口巧克力，精致心形包装', sales: 1567, spicy: '微苦' },
+                    { id: 403, name: '棉花糖罐', emoji: '☁️', price: 18, desc: '粉色棉花糖，云朵般柔软', sales: 1234, spicy: '甜' },
+                    { id: 404, name: '棒棒糖花束', emoji: '💐', price: 68, desc: '5支装棒棒糖，鲜花包装，浪漫惊喜', sales: 987, spicy: '甜' },
+                    { id: 405, name: '小熊软糖包', emoji: '🧸', price: 22, desc: '可爱小熊造型软糖，独立小包装', sales: 876, spicy: '果香' }
+                ]
+            }
+        ];
+
+        /* ========== State ========== */
+        let cart = JSON.parse(localStorage.getItem('kittyCart')) || [];
+        let orderHistory = JSON.parse(localStorage.getItem('kittyOrderHistory')) || [];
+        let currentRestaurant = null;
+        let currentFood = null;
+        let selectedPayment = 'alipay';
+        let currentOrderTotal = 0;
+        let lastScrollY = 0;
+
+        // User address data
+        let userAddress = JSON.parse(localStorage.getItem('kittyUserAddress')) || {
+            name: 'Hello小姐',
+            phone: '138****8888',
+            fullPhone: '13812345678',
+            address: '北京市朝阳区三里屯太古里南区S4栋101室'
+        };
+
+        /* ========== Initialize ========== */
+        document.addEventListener('DOMContentLoaded', function() {
+            // Loading animation
+            animateLoadingDots();
+            
+            // Hide loading screen after content loads
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                renderCategories();
+                renderRestaurants();
+                updateCartUI();
+                createFloatingHearts();
+                updateUserAddressDisplay();
+                renderOrderHistory();
+            }, 1500);
+
+            // Setup scroll listener for scroll-to-top button
+            setupScrollListener();
+            
+            // Setup touch ripple effect
+            setupRippleEffect();
+        });
+
+        // Loading dots animation
+        function animateLoadingDots() {
+            const dots = document.getElementById('loadingDots');
+            let count = 0;
+            setInterval(() => {
+                count = (count + 1) % 4;
+                dots.textContent = '.'.repeat(count || 3);
+            }, 500);
+        }
+
+        /* ========== Scroll to Top ========== */
+        function setupScrollListener() {
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            
+            window.addEventListener('scroll', () => {
+                const currentScrollY = window.pageYOffset;
+                
+                if (currentScrollY > 300) {
+                    scrollTopBtn.classList.add('visible');
+                } else {
+                    scrollTopBtn.classList.remove('visible');
+                }
+                
+                lastScrollY = currentScrollY;
+            });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        /* ========== Ripple Effect ========== */
+        function setupRippleEffect() {
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('button, .category-item, .restaurant-card, .menu-item, .nav-item, .payment-option');
+                if (!target) return;
+                
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                
+                const rect = target.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = e.clientX - rect.left - size / 2 + 'px';
+                ripple.style.top = e.clientY - rect.top - size / 2 + 'px';
+                
+                target.style.position = 'relative';
+                target.style.overflow = 'hidden';
+                target.appendChild(ripple);
+                
+                setTimeout(() => ripple.remove(), 600);
+            });
+        }
+
+        /* ========== Render Functions ========== */
+        function renderCategories() {
+            const grid = document.getElementById('categoryGrid');
+            grid.innerHTML = categories.map(cat => `
+                <div class="category-item" onclick="filterByCategory('${cat.name}')">
+                    <div class="category-icon" style="background: linear-gradient(135deg, ${cat.color}, #FFF);">
+                        ${cat.icon}
+                    </div>
+                    <span class="category-name">${cat.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderRestaurants(filter = '') {
+            const list = document.getElementById('restaurantList');
+            const filtered = filter 
+                ? restaurants.filter(r => r.name.includes(filter) || r.menu.some(m => m.name.includes(filter)))
+                : restaurants;
+            
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 60px 20px; animation: fadeInUp 0.5s ease;">
+                        <div style="font-size: 4rem; margin-bottom: 15px; opacity: 0.5;">🔍</div>
+                        <p style="color: var(--gray); font-size: 1.1rem;">没有找到相关店铺~</p>
+                        <button onclick="clearSearch()" style="margin-top: 15px; padding: 10px 25px; background: var(--pink-soft); border: none; border-radius: 20px; color: var(--pink-dark); font-weight: 600; cursor: pointer;">
+                            <i class="fas fa-redo"></i> 清除搜索
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map((rest, index) => `
+                <div class="restaurant-card" onclick="openRestaurant(${rest.id})" style="animation-delay: ${index * 0.1}s">
+                    <div class="restaurant-image">
+                        ${rest.emoji}
+                        <span class="restaurant-badge">${rest.rating}分</span>
+                    </div>
+                    <div class="restaurant-info">
+                        <div class="restaurant-header">
+                            <span class="restaurant-name">${rest.name}</span>
+                            <span class="restaurant-rating">
+                                <i class="fas fa-star"></i> ${rest.rating}
+                            </span>
+                        </div>
+                        <div class="restaurant-meta">
+                            <span><i class="fas fa-fire"></i> 月售${rest.sales}</span>
+                            <span><i class="fas fa-clock"></i> ${rest.time}分钟</span>
+                            ${rest.fee > 0 ? `<span><i class="fas fa-motorcycle"></i> ¥${rest.fee}</span>` : '<span style="color: var(--pink-primary);"><i class="fas fa-gift"></i> 免配送费</span>'}
+                        </div>
+                        <div class="restaurant-tags">
+                            <span class="tag">${rest.menu.length}+菜品</span>
+                            <span class="tag">粉色主题</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderRestaurantMenu(restaurant) {
+            const menuContainer = document.getElementById('restaurantMenu');
+            menuContainer.innerHTML = restaurant.menu.map(item => {
+                const cartItem = cart.find(c => c.id === item.id);
+                const qty = cartItem ? cartItem.quantity : 0;
+                
+                return `
+                    <div class="menu-item" onclick="openFoodDetail(${item.id}, ${restaurant.id})">
+                        <div class="menu-image">${item.emoji}</div>
+                        <div class="menu-details">
+                            <div>
+                                <div class="menu-name">${item.name}</div>
+                                <div class="menu-desc">${item.desc}</div>
+                            </div>
+                            <div class="menu-footer">
+                                <span class="menu-price">¥${item.price}</span>
+                                ${qty > 0 ? `
+                                    <div class="quantity-control">
+                                        <button class="qty-btn" onclick="event.stopPropagation(); updateCart(${item.id}, -1, event)">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <span class="qty-value" id="qty-${item.id}">${qty}</span>
+                                        <button class="qty-btn" onclick="event.stopPropagation(); updateCart(${item.id}, 1, event)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                ` : `
+                                    <button class="add-btn" onclick="event.stopPropagation(); addToCart(${item.id}, '${item.name}', ${item.price}, '${item.emoji}', event)">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cartItems');
+            const summary = document.getElementById('cartSummary');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="cart-empty">
+                        <div class="cart-empty-icon">🛒</div>
+                        <p class="cart-empty-text">购物车空空如也~<br>快去挑选喜欢的美食吧！</p>
+                        <button class="go-shopping-btn" onclick="goToPage('home')">
+                            <i class="fas fa-shopping-bag"></i> 去逛逛
+                        </button>
+                    </div>
+                `;
+                summary.classList.remove('visible');
+                return;
+            }
+
+            container.innerHTML = cart.map((item, index) => `
+                <div class="cart-item" style="animation-delay: ${index * 0.05}s">
+                    <div class="cart-item-image">${item.emoji}</div>
+                    <div class="cart-item-details">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">¥${item.price}</div>
+                        <div class="cart-item-actions">
+                            <span class="remove-btn" onclick="removeFromCart(${item.id}, event)">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </span>
+                            <div class="quantity-control">
+                                <button class="qty-btn" onclick="updateCart(${item.id}, -1, event)">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span class="qty-value" id="cart-qty-${item.id}">${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateCart(${item.id}, 1, event)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            summary.classList.add('visible');
+            updateCartTotals();
+        }
+
+        function renderOrderItems() {
+            const container = document.getElementById('orderItems');
+            container.innerHTML = cart.map(item => `
+                <div class="order-item">
+                    <div class="order-item-name">
+                        <span class="order-item-emoji">${item.emoji}</span>
+                        <span>${item.name}</span>
+                    </div>
+                    <span>x${item.quantity}</span>
+                    <span style="font-weight: 600;">¥${item.price * item.quantity}</span>
+                </div>
+            `).join('');
+
+            // Calculate totals
+            const goodsTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const deliveryFee = 3;
+            const packageFee = 2;
+            const total = goodsTotal + deliveryFee + packageFee;
+
+            document.getElementById('orderGoodsPrice').textContent = goodsTotal;
+            document.getElementById('orderDeliveryFee').textContent = deliveryFee;
+            document.getElementById('orderPackageFee').textContent = packageFee;
+            document.getElementById('orderTotalPrice').textContent = total;
+            currentOrderTotal = total;
+            
+            // Update delivery time
+            const deliveryMinutes = Math.max(25, 20 + Math.floor(Math.random() * 15));
+            document.getElementById('deliveryTime').textContent = deliveryMinutes;
+        }
+
+        function renderOrderHistory() {
+            const container = document.getElementById('orderHistoryList');
+            
+            if (orderHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="cart-empty">
+                        <div class="cart-empty-icon">📋</div>
+                        <p class="cart-empty-text">暂无订单记录~<br>下单后可以在此处查看订单历史</p>
+                        <button class="go-shopping-btn" onclick="goToPage('home')">
+                            <i class="fas fa-shopping-bag"></i> 去下单
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orderHistory.map(order => {
+                const statusClass = order.status === 'completed' ? 'completed' : 
+                                   order.status === 'pending' ? 'pending' : 'cancelled';
+                const statusText = order.status === 'completed' ? '已完成' : 
+                                  order.status === 'pending' ? '配送中' : '已取消';
+                
+                return `
+                    <div class="order-history-item" onclick="showToast('订单详情开发中~')">
+                        <div class="order-history-header">
+                            <span class="order-history-id">${order.id}</span>
+                            <span class="order-history-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="order-history-items">
+                            ${order.items.map(item => `<span class="order-history-emoji">${item.emoji}</span>`).join('')}
+                        </div>
+                        <div class="order-history-footer">
+                            <span class="order-history-time">${order.time}</span>
+                            <span class="order-history-total">¥${order.total}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ========== Flying Item Animation ========== */
+        function createFlyingItem(emoji, startX, startY) {
+            const flyingItem = document.createElement('div');
+            flyingItem.className = 'flying-item';
+            flyingItem.textContent = emoji;
+            flyingItem.style.left = startX + 'px';
+            flyingItem.style.top = startY + 'px';
+            document.body.appendChild(flyingItem);
+            
+            setTimeout(() => flyingItem.remove(), 800);
+        }
+
+        /* ========== Cart Functions ========== */
+        function addToCart(id, name, price, emoji, event) {
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ id, name, price, emoji, quantity: 1 });
+            }
+            saveCart();
+            updateCartUI();
+            
+            // Create flying animation
+            if (event) {
+                const rect = event.target.getBoundingClientRect();
+                createFlyingItem(emoji, rect.left, rect.top);
+            }
+            
+            // Animate the add button
+            if (event) {
+                const btn = event.target.closest('.add-btn');
+                if (btn) {
+                    btn.classList.add('adding');
+                    setTimeout(() => btn.classList.remove('adding'), 400);
+                }
+            }
+            
+            showToast(`已添加 ${name} 到购物车~`, 'success');
+            
+            // Re-render if on restaurant page
+            if (currentRestaurant) {
+                renderRestaurantMenu(currentRestaurant);
+            }
+        }
+
+        function updateCart(id, change, event) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                }
+                saveCart();
+                updateCartUI();
+                renderCartItems();
+                
+                // Animate quantity change
+                if (event) {
+                    const qtyEl = document.getElementById(`cart-qty-${id}`) || 
+                                  document.querySelector(`[id="qty-${id}"]`);
+                    if (qtyEl) {
+                        qtyEl.classList.add('changed');
+                        setTimeout(() => qtyEl.classList.remove('changed'), 300);
+                    }
+                }
+                
+                // Re-render if on restaurant page
+                if (currentRestaurant) {
+                    renderRestaurantMenu(currentRestaurant);
+                }
+            }
+        }
+
+        function removeFromCart(id, event) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                // Animate removal
+                if (event) {
+                    const cardEl = event.target.closest('.cart-item');
+                    if (cardEl) {
+                        cardEl.classList.add('removing');
+                    }
+                }
+                
+                setTimeout(() => {
+                    showToast(`已删除 ${item.name}`, 'info');
+                    cart = cart.filter(i => i.id !== id);
+                    saveCart();
+                    updateCartUI();
+                    renderCartItems();
+                    
+                    if (currentRestaurant) {
+                        renderRestaurantMenu(currentRestaurant);
+                    }
+                }, 300);
+            }
+        }
+
+        function addToCartFromDetail() {
+            if (currentFood) {
+                addToCart(currentFood.id, currentFood.name, currentFood.price, currentFood.emoji);
+                goToPage('restaurant');
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem('kittyCart', JSON.stringify(cart));
+        }
+
+        function updateCartUI() {
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            
+            const badge = document.getElementById('headerCartBadge');
+            badge.textContent = totalCount > 0 ? totalCount : '';
+            if (totalCount > 0) {
+                badge.classList.add('bounce');
+                setTimeout(() => badge.classList.remove('bounce'), 500);
+            }
+            
+            const floatingCart = document.getElementById('floatingCart');
+            const floatingBadge = document.getElementById('floatingCartBadge');
+            
+            if (totalCount > 0) {
+                floatingCart.classList.add('visible');
+                floatingBadge.textContent = totalCount;
+            } else {
+                floatingCart.classList.remove('visible');
+            }
+        }
+
+        function updateCartTotals() {
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            
+            document.getElementById('cartTotalCount').textContent = totalCount;
+            document.getElementById('cartTotalPrice').textContent = totalPrice;
+            document.getElementById('cartFinalPrice').textContent = totalPrice;
+        }
+
+        function clearCart() {
+            cart = [];
+            saveCart();
+            updateCartUI();
+        }
+
+        /* ========== Address Functions ========== */
+        function updateUserAddressDisplay() {
+            document.getElementById('displayName').textContent = userAddress.name;
+            document.getElementById('displayPhone').textContent = userAddress.phone;
+            document.getElementById('displayAddress').textContent = userAddress.address;
+        }
+
+        function showEditAddressModal() {
+            const modal = document.getElementById('addressModal');
+            const content = document.getElementById('addressModalContent');
+            
+            document.getElementById('editName').value = userAddress.name;
+            document.getElementById('editPhone').value = userAddress.fullPhone;
+            document.getElementById('editAddress').value = userAddress.address;
+            
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                content.style.transform = 'scale(1)';
+                content.style.opacity = '1';
+            }, 10);
+        }
+
+        function closeAddressModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            
+            const modal = document.getElementById('addressModal');
+            const content = document.getElementById('addressModalContent');
+            
+            content.style.transform = 'scale(0.9)';
+            content.style.opacity = '0';
+            
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        function saveAddress() {
+            const name = document.getElementById('editName').value.trim();
+            const phone = document.getElementById('editPhone').value.trim();
+            const address = document.getElementById('editAddress').value.trim();
+            
+            // Validate
+            let isValid = true;
+            
+            const nameInput = document.getElementById('editName');
+            const phoneInput = document.getElementById('editPhone');
+            const addressInput = document.getElementById('editAddress');
+            
+            nameInput.classList.remove('error', 'success');
+            phoneInput.classList.remove('error', 'success');
+            addressInput.classList.remove('error', 'success');
+            
+            if (!name) {
+                nameInput.classList.add('error');
+                isValid = false;
+            } else {
+                nameInput.classList.add('success');
+            }
+            
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                phoneInput.classList.add('error');
+                isValid = false;
+            } else {
+                phoneInput.classList.add('success');
+            }
+            
+            if (!address) {
+                addressInput.classList.add('error');
+                isValid = false;
+            } else {
+                addressInput.classList.add('success');
+            }
+            
+            if (!isValid) {
+                showToast('请检查输入信息', 'error');
+                return;
+            }
+            
+            // Save
+            userAddress = {
+                name: name,
+                phone: phone.slice(0, 3) + '****' + phone.slice(-4),
+                fullPhone: phone,
+                address: address
+            };
+            
+            localStorage.setItem('kittyUserAddress', JSON.stringify(userAddress));
+            updateUserAddressDisplay();
+            closeAddressModal();
+            showToast('地址保存成功~', 'success');
+        }
+
+        /* ========== Navigation ========== */
+        function goToPage(pageName) {
+            const currentPage = document.querySelector('.page.active');
+            
+            // Hide all pages with animation
+            document.querySelectorAll('.page').forEach(page => {
+                if (page.classList.contains('active')) {
+                    page.classList.add('slide-out');
+                    setTimeout(() => {
+                        page.classList.remove('active', 'slide-out');
+                    }, 300);
+                }
+            });
+            
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.page === pageName) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Show target page
+            const pageId = pageName + 'Page';
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                setTimeout(() => {
+                    targetPage.classList.add('active');
+                    // Scroll to top on page change
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                }, 150);
+            }
+            
+            // Update header
+            updateHeader(pageName);
+            
+            // Update floating cart visibility
+            const floatingCart = document.getElementById('floatingCart');
+            floatingCart.classList.toggle('visible', pageName === 'home' && cart.length > 0);
+            
+            // Update scroll to top button
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            scrollTopBtn.classList.toggle('visible', pageName === 'home' && window.pageYOffset > 300);
+            
+            // Page specific actions
+            switch(pageName) {
+                case 'cart':
+                    renderCartItems();
+                    break;
+                case 'order':
+                    renderOrderItems();
+                    break;
+                case 'orderHistory':
+                    renderOrderHistory();
+                    break;
+                case 'payment':
+                    document.getElementById('paymentAmount').textContent = currentOrderTotal;
+                    const paymentNames = {
+                        'alipay': '支付宝支付',
+                        'wechat': '微信支付',
+                        'card': 'Kitty卡支付'
+                    };
+                    document.getElementById('paymentMethodName').textContent = paymentNames[selectedPayment];
+                    break;
+            }
+        }
+
+        function updateHeader(pageName) {
+            const header = document.getElementById('mainHeader');
+            const isHome = pageName === 'home';
+            
+            if (isHome) {
+                header.style.background = 'linear-gradient(135deg, var(--pink-primary) 0%, var(--pink-dark) 100%)';
+            } else {
+                header.innerHTML = `
+                    <div class="header-content">
+                        <button class="back-btn" onclick="goToPage('home')">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <span class="logo-text" style="font-size: 1.1rem;">${getPageTitle(pageName)}</span>
+                        <div class="header-actions">
+                            <button class="header-btn" onclick="goToPage('cart')">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span class="cart-badge" id="headerCartBadge"></span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                updateCartUI();
+            }
+        }
+
+        function getPageTitle(pageName) {
+            const titles = {
+                'restaurant': '商家详情',
+                'foodDetail': '商品详情',
+                'cart': '购物车',
+                'order': '确认订单',
+                'payment': '支付订单',
+                'result': '支付结果',
+                'orderHistory': '订单历史'
+            };
+            return titles[pageName] || '';
+        }
+
+        /* ========== Restaurant & Food Detail ========== */
+        function openRestaurant(restaurantId) {
+            currentRestaurant = restaurants.find(r => r.id === restaurantId);
+            if (!currentRestaurant) return;
+            
+            document.getElementById('restaurantHero').innerHTML = currentRestaurant.emoji;
+            document.getElementById('restaurantDetailName').textContent = currentRestaurant.name;
+            document.getElementById('restaurantRating').textContent = currentRestaurant.rating;
+            document.getElementById('restaurantSales').textContent = currentRestaurant.sales;
+            document.getElementById('restaurantTime').textContent = currentRestaurant.time;
+            document.getElementById('restaurantDesc').textContent = currentRestaurant.description;
+            
+            renderRestaurantMenu(currentRestaurant);
+            
+            // Update header
+            document.getElementById('mainHeader').innerHTML = `
+                <div class="header-content">
+                    <button class="back-btn" onclick="goToPage('home')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <span class="logo-text" style="font-size: 1.1rem;">${currentRestaurant.name}</span>
+                    <div class="header-actions">
+                        <button class="header-btn" onclick="goToPage('cart')">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="headerCartBadge"></span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            updateCartUI();
+            
+            goToPage('restaurant');
+        }
+
+        function openFoodDetail(foodId, restaurantId) {
+            const restaurant = restaurants.find(r => r.id === restaurantId);
+            if (!restaurant) return;
+            
+            currentFood = restaurant.menu.find(m => m.id === foodId);
+            if (!currentFood) return;
+            
+            document.getElementById('foodHero').innerHTML = currentFood.emoji;
+            document.getElementById('foodName').textContent = currentFood.name;
+            document.getElementById('foodSpicy').textContent = currentFood.spicy;
+            document.getElementById('foodSales').textContent = currentFood.sales;
+            document.getElementById('foodDesc').textContent = currentFood.desc;
+            document.getElementById('foodPrice').textContent = currentFood.price;
+            
+            // Update header
+            document.getElementById('mainHeader').innerHTML = `
+                <div class="header-content">
+                    <button class="back-btn" onclick="openRestaurant(${restaurantId})">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <span class="logo-text" style="font-size: 1.1rem;">${currentFood.name}</span>
+                    <div class="header-actions">
+                        <button class="header-btn" onclick="goToPage('cart')">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="headerCartBadge"></span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            updateCartUI();
+            
+            goToPage('foodDetail');
+        }
+
+        /* ========== Payment ========== */
+        function selectPayment(element, method) {
+            document.querySelectorAll('.payment-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedPayment = method;
+        }
+
+        function fakePayment(success) {
+            const orderId = 'HK' + Date.now().toString().slice(-8);
+            
+            const resultIcon = document.getElementById('resultIcon');
+            const resultIconInner = document.getElementById('resultIconInner');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            if (success) {
+                resultIcon.className = 'result-icon success';
+                resultIconInner.className = 'fas fa-check';
+                resultTitle.textContent = '支付成功';
+                resultMessage.innerHTML = '您的订单已成功提交<br>Hello Kitty正在为您准备美食~';
+                
+                // Add to order history
+                const order = {
+                    id: orderId,
+                    items: [...cart],
+                    total: currentOrderTotal,
+                    status: 'pending',
+                    time: new Date().toLocaleString('zh-CN'),
+                    address: userAddress.address
+                };
+                orderHistory.unshift(order);
+                localStorage.setItem('kittyOrderHistory', JSON.stringify(orderHistory));
+                
+                // Clear cart
+                clearCart();
+            } else {
+                resultIcon.className = 'result-icon fail';
+                resultIconInner.className = 'fas fa-times';
+                resultTitle.textContent = '支付失败';
+                resultMessage.innerHTML = '支付未能完成<br>请检查支付方式后重试~';
+            }
+            
+            document.getElementById('resultOrderId').textContent = orderId;
+            document.getElementById('resultAmount').textContent = '¥' + currentOrderTotal;
+            
+            // Calculate delivery time
+            const now = new Date();
+            const deliveryTime = new Date(now.getTime() + 35 * 60000);
+            const timeStr = `${deliveryTime.getHours()}:${deliveryTime.getMinutes().toString().padStart(2, '0')}`;
+            document.getElementById('resultDeliveryTime').textContent = timeStr;
+            
+            goToPage('result');
+        }
+
+        function fakePaymentTimeout() {
+            const resultIcon = document.getElementById('resultIcon');
+            const resultIconInner = document.getElementById('resultIconInner');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            resultIcon.className = 'result-icon fail';
+            resultIconInner.className = 'fas fa-clock';
+            resultTitle.textContent = '支付超时';
+            resultMessage.innerHTML = '支付超时未完成<br>订单已自动取消，请重新下单~';
+            
+            document.getElementById('resultOrderId').textContent = '--';
+            document.getElementById('resultAmount').textContent = '¥0';
+            document.getElementById('resultDeliveryTime').textContent = '--';
+            
+            goToPage('result');
+        }
+
+        /* ========== Search ========== */
+        function showSearch() {
+            const input = document.getElementById('searchInput');
+            input.focus();
+        }
+
+        function filterByCategory(category) {
+            showToast(`正在筛选${category}~`, 'info');
+            renderRestaurants(category);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            renderRestaurants();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.trim();
+            if (query.length >= 2) {
+                renderRestaurants(query);
+            } else if (query.length === 0) {
+                renderRestaurants();
+            }
+        });
+
+        /* ========== Toast ========== */
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            
+            // Clear previous classes and add new animation
+            toast.classList.remove('show');
+            void toast.offsetWidth; // Trigger reflow
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        /* ========== Floating Hearts ========== */
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            const hearts = ['💕', '💗', '💖', '💝', '🌸', '🎀', '✨', '⭐'];
+            
+            for (let i = 0; i < 10; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 15 + 's';
+                heart.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+                container.appendChild(heart);
+            }
+        }
+    </script>
+</body>
+</html>
